@@ -1,0 +1,10 @@
+/node_modules
+/.expo
+/dist
+/android
+/ios
+/output
+/.git
+*.log
+.env*
+expo-env.d.ts

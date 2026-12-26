@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "CEL Béisbol",
+    "slug": "cel-baseball",
+    "version": "0.1.7",
+    "scheme": "celbaseball",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "CEL Béisbol",
+      "favicon": "./assets/icon.png"
+    },
+    "android": {
+      "package": "com.celbaseball.app",
+      "versionCode": 8,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0070FE"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 170,
+          "resizeMode": "contain",
+          "backgroundColor": "#0070FE"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6c9a6905-016a-494c-bdfa-ca4892a08997"
+      }
+    },
+    "owner": "guillerg01"
+  }
+}
