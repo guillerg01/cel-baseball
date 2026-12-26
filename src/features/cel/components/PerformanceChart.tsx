@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Pressable } from 'react-native';
 import { Download } from '@tamagui/lucide-icons';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { Button, Text, XStack, YStack } from 'tamagui';
@@ -65,12 +66,18 @@ export function PerformanceChart({ game, selectedPitcherId, mode, scope, onMode,
         </Svg>
         <XStack justifyContent="flex-end"><Text color={palette.mutedText} fontSize={11}>Inning</Text></XStack>
       </YStack>
-      <XStack gap={7} flexWrap="wrap">
-        {series.map((line) => <Button key={line.pitcher.id} size="$3" borderRadius={12} minHeight={44} height="auto" paddingVertical={7} paddingHorizontal={10} maxWidth="100%" backgroundColor={focused?.pitcher.id === line.pitcher.id ? `${line.color}13` : palette.surfaceAlt} borderColor={focused?.pitcher.id === line.pitcher.id ? line.color : 'transparent'} borderWidth={1}
-          pressStyle={{ opacity: 0.7 }} accessibilityLabel={`Seleccionar ${line.pitcher.name}, ${roleLabels[line.pitcher.role]}`} accessibilityState={{ selected: focused?.pitcher.id === line.pitcher.id }} onPress={() => setSelected(line.points.at(-1) ?? null)}>
-          <XStack alignItems="center" gap={8} flex={1} minWidth={0}><YStack width={9} height={9} backgroundColor={line.color} borderRadius={line.pitcher.role === 'starter' ? 9 : 2} transform={line.pitcher.role === 'reliever' ? [{ rotate: '45deg' }] : undefined} /><YStack gap={1} flex={1} minWidth={0}><Text fontSize={12} color={palette.text} fontWeight="600">{line.pitcher.name} · {formatCel(summarizePitcher(game, line.pitcher).cel)}%</Text></YStack></XStack>
-        </Button>)}
-      </XStack>
+      <YStack gap={6}>
+        {series.map((line) => {
+          const isSelected = focused?.pitcher.id === line.pitcher.id;
+          return <Pressable key={line.pitcher.id} accessibilityRole="button" accessibilityLabel={`Seleccionar ${line.pitcher.name}, ${roleLabels[line.pitcher.role]}`} accessibilityState={{ selected: isSelected }} onPress={() => setSelected(line.points.at(-1) ?? null)} style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}>
+            <XStack minHeight={44} paddingVertical={8} paddingHorizontal={12} borderRadius={10} borderWidth={1} borderColor={isSelected ? line.color : palette.border} backgroundColor={isSelected ? `${line.color}13` : palette.surfaceAlt} alignItems="center" gap={10}>
+              <YStack width={10} height={10} flexShrink={0} backgroundColor={line.color} borderRadius={line.pitcher.role === 'starter' ? 10 : 2} transform={line.pitcher.role === 'reliever' ? [{ rotate: '45deg' }] : undefined} />
+              <Text flex={1} minWidth={0} fontSize={13} color={palette.text} fontWeight="600">{line.pitcher.name}</Text>
+              <Text flexShrink={0} fontSize={13} color={line.color} fontWeight="700">{formatCel(summarizePitcher(game, line.pitcher).cel)}%</Text>
+            </XStack>
+          </Pressable>;
+        })}
+      </YStack>
       {focused && <ActionButton variant="quiet" onPress={() => setShowDetail(!showDetail)}>{showDetail ? 'Ocultar detalle' : `Detalle · Inning ${focused.segment.inning}`}</ActionButton>}
       {showDetail && focused && focusedScore && <YStack backgroundColor={palette.surfaceAlt} borderRadius={14} gap={10} padding={12}>
         <XStack justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={8}>

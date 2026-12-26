@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { CheckCircle, Download, Play, Users } from '@tamagui/lucide-icons';
+import { Download, Users } from '@tamagui/lucide-icons';
 import { Linking, useWindowDimensions } from 'react-native';
 import { Text, XStack, YStack } from 'tamagui';
 import { Page } from '../../../shared/ui/Page';
@@ -12,8 +12,7 @@ import { PerformanceChart } from '../../cel/components/PerformanceChart';
 import type { Game, Pitcher } from '../../cel/domain/types';
 import { formatCel, formatInnings, pitcherSegments, summarizePitcher } from '../../cel/domain/calculate';
 import { roleLabels } from '../../cel/domain/rules';
-import { completeGame, findPitcher, reopenGame, teamInningOuts, teamName } from '../domain/game';
-import { validateGameForCompletion } from '../domain/validation';
+import { findPitcher, teamInningOuts, teamName } from '../domain/game';
 import { gameCsv } from '../domain/export';
 import { PitcherRoster } from './PitcherRoster';
 import { useGames } from '../state/GameContext';
@@ -26,11 +25,6 @@ function initialSelection(game: Game): { pitcherId?: string; inning: number } {
   return open ? { pitcherId: open.pitcherId, inning: open.inning } : { pitcherId: game.pitchers[0]?.id, inning: 1 };
 }
 
-function gameDate(date: string) {
-  const [year, month, day] = date.split('-');
-  return year && month && day ? `${day}/${month}/${year}` : date;
-}
-
 function Metric({ label, value, detail }: { label: string; value: string; detail: string }) {
   return <YStack flex={1} minWidth={0} gap={4}>
     <Text color={palette.mutedText} fontSize={12}>{label}</Text>
@@ -40,14 +34,11 @@ function Metric({ label, value, detail }: { label: string; value: string; detail
 }
 
 export function GameDashboard({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
-  const { views, updateView, saving, storageError } = useGames();
+  const { views, updateView } = useGames();
   const selection: GameView = views?.[game.id] ?? { ...initialSelection(game), section: 'summary' };
   const section = selection.section;
-  const router = useRouter();
   function setSection(value: MatchSection) { updateView(game.id, { ...selection, section: value }); }
   const [exportError, setExportError] = useState(false);
-  const [completionError, setCompletionError] = useState<string | null>(null);
-  const [confirmFinish, setConfirmFinish] = useState(false);
   const { width, fontScale } = useWindowDimensions();
   const accessibilityLayout = width / fontScale < 320;
   const keyboardVisible = useKeyboardVisible();
@@ -70,38 +61,16 @@ export function GameDashboard({ game, onChange }: { game: Game; onChange: (game:
     catch { setExportError(true); }
   }
 
-  function changeStatus() {
-    if (game.status === 'completed') { setCompletionError(null); onChange(reopenGame(game)); return; }
-    const issue = validateGameForCompletion(game);
-    setCompletionError(issue);
-    if (!issue) { onChange(completeGame(game)); setSection('summary'); setConfirmFinish(false); }
-  }
-
   return <YStack flex={1}>
-    {!keyboardVisible && <YStack backgroundColor={palette.surface} borderBottomWidth={1} borderBottomColor={palette.border} paddingHorizontal={width >= 960 ? 28 : 14} paddingTop={12} paddingBottom={10} gap={10}>
-      <YStack width="100%" maxWidth={1050} alignSelf="center" gap={9}>
-        <XStack alignItems="center" justifyContent="space-between" gap={8} flexWrap="wrap">
-          <Text fontSize={12} color={palette.mutedText}>{gameDate(game.date)}{game.reference ? ' · Prueba oficial' : game.demo ? ' · Demostración' : ''}</Text>
-          <Text color={game.status === 'active' ? palette.green : palette.mutedText} fontSize={12} fontWeight="600">{game.status === 'active' ? '● En curso' : 'Finalizado'}</Text>
-        </XStack>
-        <Heading size={width >= 960 ? 26 : 21}>{game.homeTeam} <Text color={palette.mutedText} fontWeight="400">vs.</Text> {game.awayTeam}</Heading>
-        <XStack alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={8}>
-          <Text fontSize={12} color={storageError ? palette.red : palette.mutedText}>{storageError ? 'Guardado pendiente' : saving ? 'Guardando…' : 'Guardado en el dispositivo'}</Text>
-          <ActionButton variant="quiet" onPress={game.status === 'active' ? () => setConfirmFinish(true) : () => router.push('/new-game')}>{game.status === 'active' ? 'Finalizar' : 'Nuevo partido'}</ActionButton>
-        </XStack>
-        {confirmFinish && game.status === 'active' && <YStack gap={8}>
-          <Body>Finalizar la evaluación y conservar el partido en el historial.</Body>
-          <ActionButton onPress={changeStatus}>Confirmar</ActionButton>
-          <ActionButton variant="quiet" onPress={() => { setConfirmFinish(false); setCompletionError(null); }}>Cancelar</ActionButton>
-          {completionError && <Text fontSize={13} color={palette.amber}>{completionError}</Text>}
-        </YStack>}
+    <Page>
+      <YStack width="100%" maxWidth={1050} alignSelf="center" gap={14}>
+        {!keyboardVisible && <YStack gap={8}>
+          <Heading size={width >= 960 ? 26 : 21}>{game.homeTeam} <Text color={palette.mutedText} fontWeight="400">vs.</Text> {game.awayTeam}</Heading>
+          {game.status === 'completed' && <Text color={palette.mutedText} fontSize={12} fontWeight="600">Finalizado</Text>}
         <Segmented<MatchSection> label="Secciones del partido" value={section} onChange={setSection} options={[
           {value:'summary',label:'Resumen'}, {value:'record',label:'Registro'}, {value:'pitchers',label:'Lanzadores'}, {value:'chart',label:'Gráficos'}
         ]} />
-      </YStack>
-    </YStack>}
-    <Page key={section}>
-      <YStack width="100%" maxWidth={1050} alignSelf="center" gap={14}>
+        </YStack>}
         {section === 'summary' && <>
           <Panel gap={14}>
             <XStack flexDirection={accessibilityLayout ? "column" : "row"} alignItems={accessibilityLayout ? "flex-start" : "center"} justifyContent="space-between" gap={8}>
@@ -123,11 +92,11 @@ export function GameDashboard({ game, onChange }: { game: Game; onChange: (game:
             <XStack justifyContent="space-between"><Body>Penalizaciones</Body><Text color={palette.red} fontWeight="700">−{summary.penalty} pts</Text></XStack>
             <XStack justifyContent="space-between"><Body>Estado del cálculo</Body><Text color={summary.provisional ? palette.amber : palette.green} fontSize={13} fontWeight="700">{summary.provisional ? 'Provisional' : 'Cerrado'}</Text></XStack>
           </Panel>}
-          <Panel gap={10}><Heading size={17}>Gestión del partido</Heading><ActionButton variant="secondary" icon={Download} disabled={!game.segments.length} onPress={download}>Exportar CSV</ActionButton><ActionButton variant="secondary" icon={game.status === 'active' ? CheckCircle : Play} onPress={changeStatus}>{game.status === 'active' ? 'Finalizar partido' : 'Reabrir partido'}</ActionButton>{game.status === 'completed' && <ActionButton onPress={() => router.push('/new-game')}>Registrar otro partido</ActionButton>}{exportError && <Text color={palette.red}>No se pudo exportar el archivo.</Text>}{completionError && <Text color={palette.amber} fontSize={13}>{completionError}</Text>}</Panel>
+          <Panel gap={10}><ActionButton variant="secondary" icon={Download} disabled={!game.segments.length} onPress={download}>Exportar CSV</ActionButton>{exportError && <Text color={palette.red}>No se pudo exportar el archivo.</Text>}</Panel>
         </>}
         {section === 'record' && (pitcher ? <>
           <ActionButton variant="secondary" icon={Users} onPress={() => setSection('pitchers')}>Cambiar lanzador</ActionButton>
-          <InningEvaluator key={pitcher.id} game={game} pitcher={pitcher} inning={selection.inning} captureMode={selection.captureMode ?? 'live'} onCaptureMode={(captureMode) => updateView(game.id, { ...selection, captureMode })} onInning={(inning) => updateView(game.id, { ...selection, inning })} onSubstitute={() => setSection('pitchers')} onChange={(nextGame) => { setCompletionError(null); onChange(nextGame); }} />
+          <InningEvaluator key={pitcher.id} game={game} pitcher={pitcher} inning={selection.inning} captureMode={selection.captureMode ?? 'live'} onCaptureMode={(captureMode) => updateView(game.id, { ...selection, captureMode })} onInning={(inning) => updateView(game.id, { ...selection, inning })} onSubstitute={() => setSection('pitchers')} onChange={onChange} />
         </> : <Panel gap={12}><Heading size={18}>Registra un lanzador</Heading><Body>Selecciona el equipo y el rol para comenzar.</Body><ActionButton onPress={() => setSection('pitchers')}>Añadir lanzador</ActionButton></Panel>)}
         {section === 'pitchers' && <PitcherRoster game={game} selectedId={selection.pitcherId} onSelect={choosePitcher} onChange={onChange}/>}
         {section === 'chart' && <PerformanceChart game={game} selectedPitcherId={selection.pitcherId} mode={selection.chartMode ?? 'inning'} scope={selection.chartScope ?? 'team'} onMode={(chartMode) => updateView(game.id, { ...selection, chartMode })} onScope={(chartScope) => updateView(game.id, { ...selection, chartScope })} />}

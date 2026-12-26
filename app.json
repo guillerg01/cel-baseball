@@ -2,7 +2,7 @@
   "expo": {
     "name": "CEL Béisbol",
     "slug": "cel-baseball",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "scheme": "celbaseball",
     "orientation": "default",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.celbaseball.app",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#0070FE"

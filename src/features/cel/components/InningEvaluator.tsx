@@ -88,7 +88,7 @@ export function InningEvaluator({ game, pitcher, inning, captureMode, onCaptureM
         const entry = findSegment(game, pitcher.id, value);
         const active = value === inning;
         return <Button key={value} height={39} minWidth={38} paddingHorizontal={10} borderRadius={10} backgroundColor={active ? palette.primary : entry ? palette.primaryLight : palette.surfaceAlt} color={active ? '#FFFFFF' : entry ? palette.primary : palette.mutedText}
-          borderWidth={active ? 0 : 1} borderColor={palette.border} fontSize={13} fontWeight={active ? '700' : '500'} onPress={() => selectInning(value)} accessibilityState={{ selected: active }} accessibilityLabel={`Inning ${value}${entry ? ' registrado' : ''}`}>{String(value)}</Button>;
+          borderWidth={1} borderColor={active ? palette.primary : palette.border} fontSize={13} fontWeight="600" onPress={() => selectInning(value)} accessibilityState={{ selected: active }} accessibilityLabel={`Inning ${value}${entry ? ' registrado' : ''}`}>{String(value)}</Button>;
       })}
     </XStack>
     <XStack gap={12} flexDirection={accessibilityLayout ? "column" : "row"} flexWrap="wrap">

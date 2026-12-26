@@ -23,17 +23,17 @@ export function ActionButton({ variant = 'primary', children, ...props }: Action
   const destructive = variant === 'danger';
   const color = primary ? '#FFFFFF' : destructive ? palette.red : palette.primary;
   const backgroundColor = primary ? palette.primary : destructive ? palette.redLight : variant === 'secondary' ? palette.surface : palette.primaryLight;
-  return <Button height="auto" minHeight={44} paddingVertical={10} paddingHorizontal={15} borderRadius={12} borderWidth={variant === 'secondary' ? 1 : 0} borderColor={palette.borderStrong}
+  return <Button height="auto" minHeight={44} paddingVertical={10} paddingHorizontal={15} borderRadius={12} borderWidth={1} borderColor={variant === 'secondary' ? palette.borderStrong : 'transparent'}
     backgroundColor={backgroundColor}
     color={color} fontWeight="700" fontSize={14} pressStyle={{ opacity: 0.75 }} hoverStyle={{ opacity: 0.9 }}
-    disabledStyle={{ opacity: 0.42 }} focusStyle={{ backgroundColor, borderColor: palette.primaryDark, borderWidth: 2 }} {...props}>{children}</Button>;
+    disabledStyle={{ opacity: 0.42 }} focusStyle={{ backgroundColor, borderColor: palette.primaryDark, borderWidth: 1 }} {...props}>{children}</Button>;
 }
 
 export function Field({ label, ...props }: InputProps & { label: string }) {
   return <YStack gap={7} flex={1} minWidth={0}>
     <Text color={palette.text} fontSize={13} fontWeight="600">{label}</Text>
     <Input accessibilityLabel={label} height={45} backgroundColor={palette.surfaceAlt} borderRadius={11} borderColor={palette.border} color={palette.text}
-      placeholderTextColor={palette.placeholderText} fontSize={15} focusStyle={{ borderColor: palette.primary, borderWidth: 1.5 }} {...props} />
+      placeholderTextColor={palette.placeholderText} fontSize={15} focusStyle={{ borderColor: palette.primary, borderWidth: 1 }} {...props} />
   </YStack>;
 }
 
@@ -57,7 +57,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   const wrap = width / fontScale < 320 && options.length > 2;
   return <XStack backgroundColor="#E9E9EE" padding={3} borderRadius={11} gap={2} flexWrap={wrap ? "wrap" : "nowrap"} accessibilityLabel={label}>
     {options.map((option) => <Button key={option.value} flex={1} flexBasis={wrap ? "46%" : 0} minHeight={44} height="auto" paddingVertical={8} borderRadius={8} minWidth={0} paddingHorizontal={3} borderWidth={0} backgroundColor={value === option.value ? palette.surface : 'transparent'}
-      color={value === option.value ? palette.primary : palette.secondaryText} fontSize={12} fontWeight={value === option.value ? '700' : '500'}
+      color={value === option.value ? palette.primary : palette.secondaryText} fontSize={12} fontWeight="600"
       pressStyle={{ opacity: 0.75 }} accessibilityState={{ selected: value === option.value }} onPress={() => onChange(option.value)}>{option.label}</Button>)}
   </XStack>;
 }
