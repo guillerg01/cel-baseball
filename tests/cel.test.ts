@@ -5,7 +5,7 @@ import { classifyScore, penalties } from '../src/features/cel/domain/rules';
 import type { InningSegment } from '../src/features/cel/domain/types';
 import { addEvent, addInheritedRun, addPitcher, closeSegment, createGame, removeEvent, setErrorReaches, setFirstBatter, setOtherReaches, setOuts, startSegment, teamInningOuts } from '../src/features/game/domain/game';
 import { validateGameForCompletion, validateSegment } from '../src/features/game/domain/validation';
-import { officialFixtures, importOfficialGame } from '../src/features/game/domain/officialGames';
+import { officialFixtures, importOfficialGame, importOfficialTeam, officialTunasFixtures } from '../src/features/game/domain/officialGames';
 import { buildSeries, chartGeometry } from '../src/features/cel/domain/chart';
 
 test('the agreed scoring table sums to 100 per role', () => {
@@ -178,4 +178,18 @@ test('individual pitcher evaluation can finish a partial appearance without oppo
   const series = buildSeries(next, [added.pitcher.id], 'inning');
   assert.equal(series.length, 1);
   assert.equal(series[0].points[0].value, 92);
+});
+
+test('every imported Las Tunas fixture contains only the evaluated team and valid segments', () => {
+  assert.ok(officialTunasFixtures.length > 0);
+  for (const fixture of officialTunasFixtures) {
+    const side = fixture.homeTeam === 'Las Tunas' ? 'home' : 'away';
+    const game = importOfficialTeam(fixture, side);
+    assert.equal(game.evaluationTeam, side);
+    assert.ok(game.pitchers.every((pitcher) => pitcher.team === side));
+    assert.equal(validateGameForCompletion(game), null, String(fixture.id));
+    for (const segment of game.segments) {
+      assert.ok(teamInningOuts(game, side, segment.inning) <= 3);
+    }
+  }
 });

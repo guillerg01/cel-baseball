@@ -9,6 +9,7 @@ interface GameContextValue extends SavedGames {
   game: Game | undefined;
   selectGame: (id: string) => void;
   addGame: (game: Game) => void;
+  loadOfficialGame: (game: Game) => void;
   updateGame: (game: Game) => void;
   deleteGame: (id: string) => void;
   updateView: (id: string, view: GameView) => void;
@@ -52,7 +53,7 @@ export function GameProvider({ children }: PropsWithChildren) {
     readGames().then((saved) => {
       if (!active) return;
       if (saved) {
-        const games = saved.games.filter((game) => !game.demo && !game.reference);
+        const games = saved.games.filter((game) => !game.demo);
         const next = { ...saved, games, selectedGameId: games.some((game) => game.id === saved.selectedGameId) ? saved.selectedGameId : games[0]?.id ?? null };
         current.current = next;
         setState(next);
@@ -66,6 +67,11 @@ export function GameProvider({ children }: PropsWithChildren) {
 
   const selectGame = useCallback((id: string) => commit((previous) => ({ ...previous, selectedGameId: id })), [commit]);
   const addGame = useCallback((game: Game) => commit((previous) => ({ ...previous, games: [game, ...previous.games], selectedGameId: game.id, newGameDraft: undefined })), [commit]);
+  const loadOfficialGame = useCallback((game: Game) => commit((previous) => {
+    const existing = previous.games.find((item) => item.reference?.sourceId === game.reference?.sourceId && item.evaluationTeam === game.evaluationTeam);
+    if (existing) return { ...previous, selectedGameId: existing.id };
+    return { ...previous, games: [game, ...previous.games], selectedGameId: game.id };
+  }), [commit]);
   const updateGame = useCallback((game: Game) => commit((previous) => ({ ...previous, games: previous.games.map((item) => item.id === game.id ? game : item) })), [commit]);
   const updateView = useCallback((id: string, view: GameView) => commit((previous) => ({ ...previous, views: { ...previous.views, [id]: view } })), [commit]);
   const updateNewGameDraft = useCallback((draft: NewGameDraft | undefined) => commit((previous) => ({ ...previous, newGameDraft: draft })), [commit]);
@@ -85,7 +91,7 @@ export function GameProvider({ children }: PropsWithChildren) {
     return { ...previous, games, views, pitcherDrafts, selectedGameId: previous.selectedGameId === id ? games[0]?.id ?? null : previous.selectedGameId };
   }), [commit]);
 
-  return <GameContext.Provider value={{ ...state, loading, storageError, saving, game: state.games.find((game) => game.id === state.selectedGameId), selectGame, addGame, updateGame, deleteGame, updateView, updateNewGameDraft, updatePitcherDraft, retrySave: () => enqueueSave(current.current) }}>{children}</GameContext.Provider>;
+  return <GameContext.Provider value={{ ...state, loading, storageError, saving, game: state.games.find((game) => game.id === state.selectedGameId), selectGame, addGame, loadOfficialGame, updateGame, deleteGame, updateView, updateNewGameDraft, updatePitcherDraft, retrySave: () => enqueueSave(current.current) }}>{children}</GameContext.Provider>;
 }
 
 export function useGames(): GameContextValue {

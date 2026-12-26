@@ -20,7 +20,7 @@ export default function HistoryScreen() {
           <YStack flex={1} minWidth={0} gap={5}>
             <Heading size={17}>{game.homeTeam} vs. {game.awayTeam}</Heading>
             <Body size={12}>{game.date} · {game.pitchers.length} lanzadores · {game.segments.length} tramos</Body>
-            <Text color={game.status === 'active' ? palette.green : palette.secondaryText} fontSize={12} fontWeight="600">{game.status === 'active' ? 'En curso' : 'Finalizado'}</Text>
+            {game.status === 'completed' && <Text color={palette.secondaryText} fontSize={12} fontWeight="600">Finalizado</Text>}
           </YStack>
           <ChevronRight size={19} color={palette.mutedText}/>
         </XStack>

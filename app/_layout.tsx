@@ -16,6 +16,7 @@ import { useKeyboardVisible } from '../src/shared/ui/useKeyboardVisible';
 const navigationItems = [
   { path: '/' as const, label: 'Partido', icon: Radio },
   { path: '/history' as const, label: 'Historial', icon: CalendarDays },
+  { path: '/national-series' as const, label: '65.ª Serie Nacional', icon: CalendarDays },
   { path: '/methodology' as const, label: 'Metodología', icon: BookOpen },
 ];
 
